@@ -17,12 +17,12 @@
    (README-공유설정.md 파일에 단계별 안내가 있어요)
 ─────────────────────────────────────────────── */
 const firebaseConfig = {
-  apiKey: "여기에_붙여넣기",
-  authDomain: "여기에_붙여넣기",
-  projectId: "여기에_붙여넣기",
-  storageBucket: "여기에_붙여넣기",
-  messagingSenderId: "여기에_붙여넣기",
-  appId: "여기에_붙여넣기",
+  apiKey: "AIzaSyDArzs969xZcBDXnUfw0zhE846hP9mp47c",
+  authDomain: "jijieyo.firebaseapp.com",
+  projectId: "jijieyo",
+  storageBucket: "jijieyo.firebasestorage.app",
+  messagingSenderId: "499602457201",
+  appId: "1:499602457201:web:f69ab29e9993f90dc4d1d0",
 };
 /* ─────────────────────────────────────────────── */
 
