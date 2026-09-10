@@ -134,8 +134,18 @@ const WeddingDB = (() => {
     } catch { return null; }
   }
 
+  /* 저장 시 호출될 클라우드 동기화 콜백 (firebase-sync.js가 등록) */
+  let cloudPushHook = null;
+  /* 클라우드에서 받은 데이터를 반영하는 중일 때 true (무한 루프 방지) */
+  let applyingRemote = false;
+
   function save(state) {
     localStorage.setItem(ROOT_KEY, JSON.stringify(state));
+    // 로컬 저장 후, 클라우드 연결돼 있으면 원격에도 push
+    // (단, 원격에서 받은 데이터를 반영 중일 때는 다시 push하지 않음)
+    if (cloudPushHook && !applyingRemote) {
+      cloudPushHook(state);
+    }
   }
 
   /* ════════════════════════════════════
@@ -229,14 +239,22 @@ const WeddingDB = (() => {
     getTravelItems()        { return init().travelItems; },
     saveTravelItems(items)  { const s = init(); s.travelItems = items; save(s); },
 
-    /* ── 향후 클라우드 연동 준비 ──
-       WeddingDB.setBackend('supabase', config) 호출 시
-       아래 함수들을 클라우드 API 호출로 교체하기만 하면 됨.
-       현재는 LocalStorage 전용이므로 stub만 유지. */
-    setBackend(type, config) {
-      console.log('[WeddingDB] 향후 백엔드 연동 준비:', type, config);
-      // TODO: implement cloud sync
+    /* ── 클라우드 동기화 연결점 (firebase-sync.js에서 사용) ── */
+
+    /* 저장될 때마다 호출될 콜백 등록 (원격 push용) */
+    onLocalSave(hook) { cloudPushHook = hook; },
+
+    /* 원격(클라우드)에서 받은 전체 state를 로컬에 반영.
+       이때는 다시 원격으로 push하지 않도록 플래그로 막음. */
+    applyRemoteState(remoteState) {
+      if (!remoteState || !remoteState.version) return;
+      applyingRemote = true;
+      try { save(remoteState); }
+      finally { applyingRemote = false; }
     },
+
+    /* 현재 전체 state 반환 (원격 최초 업로드용) */
+    getFullState() { return init(); },
 
     /* 전체 내보내기 / 가져오기 (JSON 파일 공유용) */
     exportAll() {

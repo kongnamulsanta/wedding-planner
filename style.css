@@ -740,3 +740,57 @@ body {
 .text-green { color: var(--green); }
 .text-red   { color: var(--red); }
 .text-blue  { color: var(--blue); }
+
+
+/* ════════════════════════════════════
+   SHARE (실시간 공유)
+════════════════════════════════════ */
+.share-notice {
+  background: var(--amber-l);
+  border-left: 4px solid var(--amber);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  color: #92400e;
+  line-height: 1.6;
+}
+.share-notice code {
+  background: rgba(0,0,0,.08);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+}
+.share-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.share-status.connecting { background: var(--blue-l); color: #1d4ed8; }
+.share-status.synced     { background: var(--green-l); color: var(--green); }
+.share-status.error      { background: var(--red-l);  color: var(--red); }
+.share-status.offline    { background: var(--bg); color: var(--muted); }
+
+.share-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.share-dot.connecting { background: var(--blue); animation: pulse 1s infinite; }
+.share-dot.synced     { background: var(--green); }
+.share-dot.error      { background: var(--red); }
+.share-dot.offline    { background: var(--muted2); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* 헤더 공유 버튼: 연결 상태 표시 */
+#shareBtn.connected {
+  background: rgba(255,255,255,.35);
+  border-color: #fff;
+}
+#shareBtn.connected #shareBtnLabel::after {
+  content: " ●";
+  color: #86efac;
+}

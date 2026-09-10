@@ -851,10 +851,112 @@ function bindEvents() {
   $('#saveTravelItemBtn').addEventListener('click', saveTravelItem);
 }
 
+/* ═══════════════════════════════════════════════
+   실시간 공유 (커플 코드)
+═══════════════════════════════════════════════ */
+
+/* 현재 보이는 탭을 다시 그리기 (원격 데이터 수신 시 호출됨) */
+window.refreshAllTabs = function() {
+  const active = $('.nav-tab.active');
+  const tab = active ? active.dataset.tab : 'timeline';
+  renderHeader();
+  if (tab === 'timeline') renderTimeline();
+  else if (tab === 'budget') renderBudget();
+  else if (tab === 'vendor') renderVendors();
+  else if (tab === 'guest')  renderGuests();
+  else if (tab === 'home')   { renderHouse(); renderTravel(); }
+};
+
+/* 공유 상태를 UI에 표시 */
+function updateShareUI(state, detail) {
+  const statusEl = $('#shareStatus');
+  const btn = $('#shareBtn');
+  const label = $('#shareBtnLabel');
+  const connectBtn = $('#connectBtn');
+  const disconnectBtn = $('#disconnectBtn');
+
+  statusEl.classList.remove('hidden');
+  statusEl.className = 'share-status ' + state;
+
+  const msg = {
+    connecting: '연결 중...',
+    synced: `실시간 공유 중 (코드: ${detail || ''})`,
+    error: `오류: ${detail || '연결 실패'}`,
+    offline: '공유 꺼짐 (이 기기에만 저장)',
+  }[state] || '';
+
+  statusEl.innerHTML = `<span class="share-dot ${state}"></span> ${esc(msg)}`;
+
+  if (state === 'synced') {
+    btn.classList.add('connected');
+    label.textContent = '공유중';
+    connectBtn.classList.add('hidden');
+    disconnectBtn.classList.remove('hidden');
+  } else if (state === 'offline' || state === 'error') {
+    btn.classList.remove('connected');
+    label.textContent = '공유';
+    connectBtn.classList.remove('hidden');
+    disconnectBtn.classList.add('hidden');
+  }
+}
+
+function bindShareEvents() {
+  const shareBtn = $('#shareBtn');
+  if (!shareBtn) return;
+
+  shareBtn.addEventListener('click', () => {
+    const ready = window.CoupleSync && CoupleSync.isReady();
+    $('#shareNotReady').classList.toggle('hidden', ready);
+    $('#shareForm').classList.toggle('hidden', !ready);
+    if (ready) {
+      $('#coupleCodeInput').value = CoupleSync.getCurrentCode() || CoupleSync.getSavedCode() || '';
+    }
+    openModal('shareModal');
+  });
+
+  $('#connectBtn').addEventListener('click', async () => {
+    const code = $('#coupleCodeInput').value.trim();
+    if (!code) { toast('⚠️ 커플 코드를 입력하세요'); return; }
+    updateShareUI('connecting');
+    const ok = await CoupleSync.connect(code);
+    if (ok) {
+      toast('🔗 실시간 공유가 시작되었습니다!');
+      refreshAllTabs();
+    }
+  });
+
+  $('#disconnectBtn').addEventListener('click', () => {
+    if (!confirm('실시간 공유를 끌까요? (데이터는 이 기기에 그대로 남아요)')) return;
+    CoupleSync.disconnect();
+    toast('공유를 껐습니다');
+  });
+
+  // 상태 변경 구독
+  if (window.CoupleSync) {
+    CoupleSync.onStatus(updateShareUI);
+  }
+}
+
+/* 저장된 코드가 있으면 자동 재연결 */
+function autoReconnectShare() {
+  if (window.CoupleSync && CoupleSync.isReady()) {
+    const saved = CoupleSync.getSavedCode();
+    if (saved) {
+      updateShareUI('connecting');
+      CoupleSync.connect(saved).then(ok => {
+        if (ok) refreshAllTabs();
+      });
+    }
+  }
+}
+
 /* ─── 시작 ─── */
 document.addEventListener('DOMContentLoaded', () => {
   WeddingDB; // init lazily on first access
   bindEvents();
+  bindShareEvents();
   renderHeader();
   renderTimeline();
+  // firebase-sync.js(모듈)가 조금 늦게 로드될 수 있어 약간 지연 후 재연결 시도
+  setTimeout(autoReconnectShare, 800);
 });

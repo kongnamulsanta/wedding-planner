@@ -23,6 +23,7 @@
         <span id="ddayLabel" class="dday-label">D-</span>
         <span id="ddayNum" class="dday-num">--</span>
       </div>
+      <button class="btn btn-outline btn-sm" id="shareBtn">🔗 <span id="shareBtnLabel">공유</span></button>
       <button class="btn btn-outline btn-sm" id="settingBtn">⚙️ 날짜 설정</button>
     </div>
   </div>
@@ -218,6 +219,44 @@
     <div class="modal-footer">
       <button class="btn btn-ghost" data-modal="dateModal">취소</button>
       <button class="btn btn-primary" id="saveDateBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 실시간 공유 모달 -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <div class="modal-header"><h3>🔗 신랑과 실시간 공유</h3><button class="modal-close" data-modal="shareModal">✕</button></div>
+    <div class="modal-body">
+
+      <!-- Firebase 미설정 안내 -->
+      <div id="shareNotReady" class="share-notice hidden">
+        ⚠️ 실시간 공유를 쓰려면 먼저 <strong>Firebase 연결 키</strong>를 설정해야 해요.<br>
+        <span style="font-size:.82rem;color:var(--muted)">
+          <code>firebase-sync.js</code> 파일 상단에 Firebase 키를 넣어주세요.
+          자세한 방법은 <strong>README-공유설정.md</strong> 파일을 참고하세요.
+        </span>
+      </div>
+
+      <!-- 연결 폼 -->
+      <div id="shareForm">
+        <p style="font-size:.88rem;color:var(--muted);line-height:1.6;margin-bottom:4px">
+          두 사람이 <strong>같은 커플 코드</strong>를 입력하면 같은 데이터를 실시간으로 함께 볼 수 있어요.
+          한 사람이 아무 코드나 정한 뒤, 상대방에게 알려주세요.
+        </p>
+        <div class="field">
+          <label>우리 커플 코드</label>
+          <input type="text" id="coupleCodeInput" placeholder="예) 민지♥준호1024" autocomplete="off" />
+          <span class="field-hint">💡 남들이 추측하기 어려운 코드로 정하세요 (이 코드를 아는 사람은 데이터를 볼 수 있어요)</span>
+        </div>
+        <div id="shareStatus" class="share-status hidden"></div>
+      </div>
+
+    </div>
+    <div class="modal-footer" id="shareFooter">
+      <button class="btn btn-ghost" data-modal="shareModal">닫기</button>
+      <button class="btn btn-danger hidden" id="disconnectBtn">연결 해제</button>
+      <button class="btn btn-primary" id="connectBtn">🔗 연결하기</button>
     </div>
   </div>
 </div>
@@ -463,6 +502,7 @@
 <div id="toast"></div>
 
 <script src="data.js"></script>
+<script type="module" src="firebase-sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
