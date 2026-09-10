@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💍 웨딩 플래너</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header id="appHeader">
+  <div class="header-inner">
+    <div class="header-left">
+      <span class="logo">💍</span>
+      <div>
+        <h1>웨딩 플래너</h1>
+        <p id="weddingDateDisplay">결혼식 날짜를 설정하세요</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="ddayBox" class="dday-box hidden">
+        <span id="ddayLabel" class="dday-label">D-</span>
+        <span id="ddayNum" class="dday-num">--</span>
+      </div>
+      <button class="btn btn-outline btn-sm" id="settingBtn">⚙️ 날짜 설정</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ NAV TABS ══════════════ -->
+<nav id="mainNav">
+  <div class="nav-inner">
+    <button class="nav-tab active" data-tab="timeline">📅 타임라인</button>
+    <button class="nav-tab" data-tab="budget">💰 예산</button>
+    <button class="nav-tab" data-tab="vendor">🏢 업체</button>
+    <button class="nav-tab" data-tab="guest">👥 하객</button>
+    <button class="nav-tab" data-tab="home">🏠 신혼집·여행</button>
+  </div>
+</nav>
+
+<!-- ══════════════ MAIN CONTENT ══════════════ -->
+<main id="appMain">
+
+  <!-- ── TAB: TIMELINE ── -->
+  <section id="tab-timeline" class="tab-content active">
+    <div class="section-header">
+      <h2>📅 준비 타임라인</h2>
+      <div class="section-actions">
+        <select id="timelineFilter" class="select-sm">
+          <option value="all">전체</option>
+          <option value="bride">신부</option>
+          <option value="groom">신랑</option>
+          <option value="together">함께</option>
+          <option value="undone">미완료만</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="addTaskBtn">+ 할 일 추가</button>
+      </div>
+    </div>
+    <div id="timelineContent"></div>
+  </section>
+
+  <!-- ── TAB: BUDGET ── -->
+  <section id="tab-budget" class="tab-content">
+    <div class="section-header">
+      <h2>💰 예산 관리</h2>
+      <button class="btn btn-primary btn-sm" id="setBudgetBtn">총예산 설정</button>
+    </div>
+
+    <!-- 예산 요약 -->
+    <div class="budget-summary-row">
+      <div class="budget-card">
+        <div class="bcard-label">총 예산</div>
+        <div class="bcard-value" id="budgetTotal">0원</div>
+      </div>
+      <div class="budget-card">
+        <div class="bcard-label">실제 지출</div>
+        <div class="bcard-value red" id="budgetSpent">0원</div>
+      </div>
+      <div class="budget-card">
+        <div class="bcard-label">남은 예산</div>
+        <div class="bcard-value green" id="budgetRemain">0원</div>
+      </div>
+      <div class="budget-card">
+        <div class="bcard-label">계약 금액</div>
+        <div class="bcard-value blue" id="budgetContract">0원</div>
+      </div>
+    </div>
+
+    <!-- 전체 진행 바 -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>지출 비율</span><span id="spentPct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="spentBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- 납부 알림 -->
+    <div id="paymentAlerts"></div>
+
+    <!-- 카테고리 테이블 -->
+    <div class="table-wrap">
+      <table class="budget-table">
+        <thead>
+          <tr>
+            <th>카테고리</th>
+            <th>예상 금액</th>
+            <th>계약 금액</th>
+            <th>실제 지출</th>
+            <th>계약금 납부일</th>
+            <th>잔금 납부일</th>
+            <th>메모</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="budgetTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 카테고리 차트 -->
+    <h3 class="chart-title">카테고리별 지출 현황</h3>
+    <div id="budgetChart" class="budget-chart"></div>
+  </section>
+
+  <!-- ── TAB: VENDOR ── -->
+  <section id="tab-vendor" class="tab-content">
+    <div class="section-header">
+      <h2>🏢 업체 관리</h2>
+      <button class="btn btn-primary btn-sm" id="addVendorBtn">+ 업체 추가</button>
+    </div>
+    <div id="vendorList" class="card-grid"></div>
+  </section>
+
+  <!-- ── TAB: GUEST ── -->
+  <section id="tab-guest" class="tab-content">
+    <div class="section-header">
+      <h2>👥 하객 관리</h2>
+      <div class="section-actions">
+        <select id="guestSideFilter" class="select-sm">
+          <option value="all">전체</option>
+          <option value="bride">신부 측</option>
+          <option value="groom">신랑 측</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="addGuestBtn">+ 하객 추가</button>
+      </div>
+    </div>
+
+    <!-- 하객 통계 -->
+    <div class="guest-stats" id="guestStats"></div>
+
+    <!-- 하객 테이블 -->
+    <div class="table-wrap">
+      <table class="guest-table">
+        <thead>
+          <tr>
+            <th>이름</th>
+            <th>측</th>
+            <th>구분</th>
+            <th>초대</th>
+            <th>참석</th>
+            <th>식사인원</th>
+            <th>축의금</th>
+            <th>답례품</th>
+            <th>메모</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="guestTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── TAB: HOME/TRAVEL ── -->
+  <section id="tab-home" class="tab-content">
+    <div class="home-travel-grid">
+
+      <!-- 신혼집 준비 -->
+      <div class="ht-panel">
+        <div class="section-header">
+          <h2>🏠 신혼집 준비</h2>
+          <button class="btn btn-primary btn-sm" id="addHouseItemBtn">+ 항목 추가</button>
+        </div>
+        <div id="houseChecklist"></div>
+      </div>
+
+      <!-- 신혼여행 -->
+      <div class="ht-panel">
+        <div class="section-header">
+          <h2>✈️ 신혼여행</h2>
+          <button class="btn btn-primary btn-sm" id="addTravelBtn">+ 일정 추가</button>
+        </div>
+        <div id="travelList"></div>
+
+        <div class="section-header" style="margin-top:24px">
+          <h3>🧳 준비물 체크리스트</h3>
+          <button class="btn btn-outline btn-sm" id="addTravelItemBtn">+ 추가</button>
+        </div>
+        <div id="travelChecklist"></div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- 날짜 설정 모달 -->
+<div class="modal-overlay" id="dateModal">
+  <div class="modal">
+    <div class="modal-header"><h3>💍 결혼식 날짜 설정</h3><button class="modal-close" data-modal="dateModal">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>결혼식 날짜</label><input type="date" id="weddingDateInput" /></div>
+      <div class="field"><label>예식장 이름 (선택)</label><input type="text" id="venueName" placeholder="예) 롯데호텔 서울 크리스탈볼룸" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal="dateModal">취소</button>
+      <button class="btn btn-primary" id="saveDateBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 총예산 설정 모달 -->
+<div class="modal-overlay" id="totalBudgetModal">
+  <div class="modal">
+    <div class="modal-header"><h3>💰 총 예산 설정</h3><button class="modal-close" data-modal="totalBudgetModal">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>총 예산 (원)</label><input type="number" id="totalBudgetInput" placeholder="100000000" step="100000" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal="totalBudgetModal">취소</button>
+      <button class="btn btn-primary" id="saveTotalBudgetBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 할 일 추가/수정 모달 -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="taskModalTitle">할 일 추가</h3><button class="modal-close" data-modal="taskModal">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="taskEditId" />
+      <div class="field"><label>할 일 *</label><input type="text" id="taskTitle" placeholder="할 일을 입력하세요" /></div>
+      <div class="form-row">
+        <div class="field"><label>카테고리</label><input type="text" id="taskCategory" placeholder="예) 예식장, 스드메" /></div>
+        <div class="field"><label>담당자</label>
+          <select id="taskOwner">
+            <option value="together">함께</option>
+            <option value="bride">신부</option>
+            <option value="groom">신랑</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>마감일</label><input type="date" id="taskDue" /></div>
+        <div class="field"><label>시점 (D-)</label><input type="number" id="taskDays" placeholder="예) 90 (3개월 전)" /></div>
+      </div>
+      <div class="field"><label>메모</label><textarea id="taskNote" placeholder="메모"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal="taskModal">취소</button>
+      <button class="btn btn-primary" id="saveTaskBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 업체 추가/수정 모달 -->
+<div class="modal-overlay" id="vendorModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><h3 id="vendorModalTitle">업체 추가</h3><button class="modal-close" data-modal="vendorModal">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="vendorEditId" />
+      <div class="form-row">
+        <div class="field"><label>업체 유형 *</label>
+          <select id="vendorType">
+            <option value="venue">예식장</option>
+            <option value="studio">스튜디오</option>
+            <option value="dress">드레스</option>
+            <option value="makeup">메이크업</option>
+            <option value="photo">사진·영상</option>
+            <option value="mc">사회·축가</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+        <div class="field"><label>업체명 *</label><input type="text" id="vendorName" placeholder="업체 이름" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>담당자 이름</label><input type="text" id="vendorContact" placeholder="홍길동" /></div>
+        <div class="field"><label>연락처</label><input type="tel" id="vendorPhone" placeholder="010-0000-0000" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>계약일</label><input type="date" id="vendorContractDate" /></div>
+        <div class="field"><label>계약 금액 (원)</label><input type="number" id="vendorContractAmt" placeholder="0" step="10000" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>계약금 납부일</label><input type="date" id="vendorDepositDate" /></div>
+        <div class="field"><label>계약금 (원)</label><input type="number" id="vendorDepositAmt" placeholder="0" step="10000" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>잔금 납부일</label><input type="date" id="vendorBalanceDate" /></div>
+        <div class="field"><label>잔금 (원)</label><input type="number" id="vendorBalanceAmt" placeholder="0" step="10000" /></div>
+      </div>
+      <div class="field"><label>상담/비교 메모</label><textarea id="vendorMemo" placeholder="상담 내용, 다른 업체와 비교 메모 등"></textarea></div>
+      <div class="field">
+        <label>계약서 파일 첨부</label>
+        <input type="file" id="vendorFile" accept=".pdf,.jpg,.jpeg,.png" />
+        <span class="field-hint" id="vendorFileInfo"></span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal="vendorModal">취소</button>
+      <button class="btn btn-primary" id="saveVendorBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 하객 추가/수정 모달 -->
+<div class="modal-overlay" id="guestModal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="guestModalTitle">하객 추가</h3><button class="modal-close" data-modal="guestModal">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="guestEditId" />
+      <div class="form-row">
+        <div class="field"><label>이름 *</label><input type="text" id="guestName" placeholder="이름" /></div>
+        <div class="field"><label>측</label>
+          <select id="guestSide">
+            <option value="bride">신부 측</option>
+            <option value="groom">신랑 측</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>구분</label>
+          <select id="guestGroup">
+            <option value="family">가족</option>
+            <option value="friend">친구</option>
+            <option value="work">직장</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+        <div class="field"><label>초대 여부</label>
+          <select id="guestInvited">
+            <option value="yes">초대</option>
+            <option value="no">미초대</option>
+            <option value="pending">미정</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>참석 여부</label>
+          <select id="guestAttend">
+            <option value="pending">미확인</option>
+            <option value="yes">참석</option>
+            <option value="no">불참</option>
+          </select>
+        </div>
+        <div class="field"><label>식사 인원</label><input type="number" id="guestMeals" placeholder="0" min="0" value="1" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>축의금 (원)</label><input type="number" id="guestGift" placeholder="0" step="10000" /></div>
+        <div class="field"><label>답례품</label>
+          <select id="guestReturn">
+            <option value="no">미지급</option>
+            <option value="yes">지급</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>메모</label><input type="text" id="guestMemo" placeholder="메모" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal="guestModal">취소</button>
+      <button class="btn btn-primary" id="saveGuestBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 신혼집 항목 모달 -->
+<div class="modal-overlay" id="houseModal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="houseModalTitle">항목 추가</h3><button class="modal-close" data-modal="houseModal">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="houseEditId" />
+      <div class="form-row">
+        <div class="field"><label>항목명 *</label><input type="text" id="houseItemName" placeholder="예) 세탁기, 냉장고" /></div>
+        <div class="field"><label>카테고리</label>
+          <select id="houseItemCat">
+            <option value="appliance">가전</option>
+            <option value="furniture">가구</option>
+            <option value="daily">생활용품</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>예상 금액 (원)</label><input type="number" id="houseItemAmt" placeholder="0" step="10000" /></div>
+        <div class="field"><label>구매처</label><input type="text" id="houseItemWhere" placeholder="예) 삼성전자 직영점" /></div>
+      </div>
+      <div class="field"><label>메모</label><input type="text" id="houseItemNote" placeholder="메모" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal="houseModal">취소</button>
+      <button class="btn btn-primary" id="saveHouseItemBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 여행 일정 모달 -->
+<div class="modal-overlay" id="travelModal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="travelModalTitle">여행 일정 추가</h3><button class="modal-close" data-modal="travelModal">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="travelEditId" />
+      <div class="form-row">
+        <div class="field"><label>여행지 *</label><input type="text" id="travelDest" placeholder="예) 몰디브, 파리" /></div>
+        <div class="field"><label>여행사/플랫폼</label><input type="text" id="travelAgency" placeholder="예) 하나투어" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>출발일</label><input type="date" id="travelStart" /></div>
+        <div class="field"><label>귀국일</label><input type="date" id="travelEnd" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>예약 금액 (원)</label><input type="number" id="travelAmt" placeholder="0" step="100000" /></div>
+        <div class="field"><label>예약 번호</label><input type="text" id="travelBooking" placeholder="예약 번호" /></div>
+      </div>
+      <div class="field"><label>메모</label><textarea id="travelNote" placeholder="숙소, 항공편, 특이사항 등"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal="travelModal">취소</button>
+      <button class="btn btn-primary" id="saveTravelBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 여행 준비물 모달 -->
+<div class="modal-overlay" id="travelItemModal">
+  <div class="modal">
+    <div class="modal-header"><h3>준비물 추가</h3><button class="modal-close" data-modal="travelItemModal">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="field"><label>항목명 *</label><input type="text" id="travelItemName" placeholder="예) 여권, 수영복" /></div>
+        <div class="field"><label>카테고리</label>
+          <select id="travelItemCat">
+            <option value="doc">서류</option>
+            <option value="cloth">의류</option>
+            <option value="beauty">뷰티</option>
+            <option value="elec">전자기기</option>
+            <option value="med">의약품</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal="travelItemModal">취소</button>
+      <button class="btn btn-primary" id="saveTravelItemBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
